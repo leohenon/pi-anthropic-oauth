@@ -186,7 +186,7 @@ export function convertPiMessagesToAnthropic(
               thinking: sanitizeSurrogates(block.thinking),
               signature: block.thinkingSignature!,
             });
-          } else if (block.thinking.trim()) {
+          } else if (isSameModel && block.thinking.trim()) {
             blocks.push({
               type: "text",
               text: sanitizeSurrogates(block.thinking),
