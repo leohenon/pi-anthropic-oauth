@@ -98,7 +98,7 @@ test("replays signed thinking for the active provider, API, and model", () => {
   ]);
 });
 
-test("does not replay thinking signatures across model identities", () => {
+test("drops thinking blocks across model identities", () => {
   for (const overrides of [
     { provider: "other" },
     { api: "other-api" },
@@ -113,6 +113,7 @@ test("does not replay thinking signatures across model identities", () => {
               thinking: "portable context",
               thinkingSignature: "model-bound-signature",
             },
+            { type: "text", text: "Visible answer" },
           ],
           overrides,
         ),
@@ -122,8 +123,15 @@ test("does not replay thinking signatures across model identities", () => {
     );
 
     assert.deepEqual(converted[0].content, [
-      { type: "text", text: "portable context" },
+      { type: "text", text: "Visible answer" },
     ]);
+
+    const thinkingOnly = convertPiMessagesToAnthropic(
+      [assistant([{ type: "thinking", thinking: "foreign chain of thought" }], overrides)],
+      true,
+      activeModel,
+    );
+    assert.deepEqual(thinkingOnly, []);
   }
 });
 
